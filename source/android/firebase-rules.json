@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "dune": {
+      "users": {
+        "$uid": {
+          "name": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]+$/) && newData.val().length >= 3 && newData.val().length <= 16 && auth.token.email === newData.val().toLowerCase() + '@players.example.com'"
+          }
+        }
+      },
+      "board": {
+        "$stage": {
+          ".read": "$stage.matches(/^(canyon|salt|night)$/)",
+          ".indexOn": "t",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $stage.matches(/^(canyon|salt|night)$/) && newData.exists() && (!data.exists() || newData.child('t').val() < data.child('t').val())",
+            ".validate": "newData.hasChildren(['name', 't', 'car', 'at'])",
+            "name": { ".validate": "newData.val() === root.child('dune/users').child(auth.uid).child('name').val()" },
+            "t": { ".validate": "newData.isNumber() && newData.val() >= 40000 && newData.val() <= 900000" },
+            "car": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      },
+      "lobby": {
+        ".read": "auth != null",
+        "$peer": {
+          ".write": "auth != null && $peer.beginsWith(auth.uid + '-') && $peer.length < 60",
+          "name": { ".validate": "newData.val() === '\"' + root.child('dune/users').child(auth.uid).child('name').val() + '\"'" },
+          "race": { ".validate": "newData.isString() && newData.val().length < 20" },
+          "t": { ".validate": "newData.isString() && newData.val().length < 10" },
+          "$other": { ".validate": false }
+        }
+      },
+      "rooms": {
+        "$room": {
+          ".read": "auth != null && $room.matches(/^race-[a-z0-9]{5}$/)",
+          "$peer": {
+            ".write": "auth != null && $peer.beginsWith(auth.uid + '-') && $peer.length < 60 && $room.matches(/^race-[a-z0-9]{5}$/)",
+            "name": { ".validate": "newData.val() === '\"' + root.child('dune/users').child(auth.uid).child('name').val() + '\"'" },
+            "$field": { ".validate": "newData.isString() && newData.val().length < 1500 && $field.matches(/^(t|model|paint|pick|go|s|ai)$/)" }
+          }
+        }
+      }
+    }
+  }
+}

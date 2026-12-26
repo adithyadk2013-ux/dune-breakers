@@ -1,0 +1,5 @@
+// Keeps a copy of the game so it opens offline. A new build gets a new cache name.
+const C = 'dune-40fc88f8f54d', F = ["./", "accounts.js", "b5.woff2", "b6.woff2", "c6.woff2", "c7.woff2", "c8.woff2", "firebase-app-compat.js", "firebase-auth-compat.js", "firebase-database-compat.js", "game.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "look.js", "manifest.webmanifest", "net.js", "online.js", "three.min.js"];
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('dune-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(caches.open(C).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request))); });

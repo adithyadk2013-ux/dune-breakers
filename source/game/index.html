@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dune Breakers</title>
+<meta name="claude:search" content="A 3D desert racing game in the browser. Pick a name and one of four cars, from a rusty fastback to a dune buggy, and race friends live or five computer rivals over three laps on canyon, salt flat and midnight stages, with drifting, jumps and nitro. Realistic dunes, eroded mesas and cacti with dust, haze and motion blur. Arcade rally racer, off-road kart style, online multiplayer, playable by keyboard, gamepad or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bone:#fff2dc;--dark:#35121c;--deep:#240b14;--teal:#2fd6c3;--red:#e8432c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#c96f45;color:var(--bone);font:500 16px/1.45 Barlow,"Segoe UI",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,.num,button{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+button{font-size:19px;font-weight:700;min-height:44px;border:0;border-radius:6px;padding:6px 16px;background:#ffffff1f;color:var(--bone);cursor:pointer;touch-action:manipulation}
+button:hover{background:#ffffff36}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button[aria-pressed=true]{background:var(--bone);color:var(--dark)}
+label{font-weight:600;display:grid;gap:6px}
+input{font:600 18px Barlow,sans-serif;height:46px;border:2px solid #ffffff40;border-radius:6px;background:#1c0810;color:var(--bone);padding:0 12px;width:100%;user-select:text;-webkit-user-select:text}
+input:focus{outline:3px solid var(--teal);outline-offset:1px}
+button:disabled{opacity:.55;cursor:default}
+#models{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#models button{text-align:left;padding:7px 12px;line-height:1.15}#models b{display:block;font-size:21px}#models small{font:500 14px Barlow,sans-serif}
+h3{font:italic 800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
+#menu>*{flex:none}
+.sheet{z-index:5}.sheet form{display:grid;gap:14px}.sheet p{margin:0}#acctE:empty,#boardM:empty{display:none}#acctE{font-weight:600}
+#acctF .row button{flex:1;margin:0}#acctF #acctGo{flex:1 1 100%;text-align:center}
+#acctRow{align-items:center}#acctN{flex:1 1 100%;font:700 24px "Barlow Condensed",sans-serif}#acctRow button{flex:1}
+#board .row{margin:12px 0}#boardS button{flex:1;font-size:17px;padding-inline:8px}.list{max-height:46vh;overflow:auto;margin-bottom:14px}.list table{margin:0}.list small{display:block;font-size:13px;opacity:.75}
+#net{background:#1c0810;margin:0 -12px;padding:14px 12px;border-radius:8px}#net ul{list-style:none;margin:10px 0;padding:0}#net li{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid #ffffff22;font-weight:600}#net li span{flex:1;overflow-wrap:anywhere}#net li i{width:14px;height:14px;border-radius:3px;flex:none}#net li small{font-size:14px;font-weight:500}#net li:empty{display:none}
+#solo{position:sticky;bottom:calc(-1 * clamp(18px,4vh,44px));z-index:1;padding-bottom:18px!important;background:var(--dark);padding-block:8px;flex-wrap:nowrap}
+#solo .go{flex:2;font-size:24px;padding-inline:12px}
+.tag{left:0;top:0;font:700 17px "Barlow Condensed",sans-serif;background:#1c0810b0;padding:1px 8px;border-radius:4px;white-space:nowrap;text-shadow:none}
+body:not(.t) #tl{top:auto;bottom:22px}
+.go{background:var(--teal);color:#06302c;font-size:26px;min-height:56px;padding-inline:28px}
+.go:hover{background:#6ae8d9}.go:disabled{background:#ffffff30;color:var(--bone);cursor:default}
+
+#menu{position:fixed;inset:0 auto 0 0;width:min(430px,100%);padding:clamp(18px,4vh,44px) 28px;background:var(--dark);display:flex;flex-direction:column;gap:14px;overflow:auto;clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%);padding-right:58px}
+#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}
+h1{font-size:clamp(46px,8vh,66px);line-height:.88;font-style:italic;font-weight:800;margin:0}
+#menu p{margin:0;font-size:16px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:6px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+#stages{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#stages button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:6px;line-height:1.1;font-size:17px}
+#stages i{width:100%;height:34px;border-radius:4px;flex:none}
+#stages small{font:500 13px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#paints button{flex:none;width:44px;padding:0;border:4px solid var(--dark)}
+#paints button[aria-pressed=true]{outline:3px solid var(--bone);outline-offset:-1px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:15px}
+.keys dt{font-weight:600}.keys dd{margin:0}
+
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #2009}
+#hud>*{position:absolute}
+.num{font-weight:800;font-style:italic;line-height:.85;font-variant-numeric:tabular-nums}
+#tl{left:18px;top:14px}
+#pos{font-size:clamp(58px,11vw,92px)}#pos small{font-size:.42em}
+#lap{font-size:20px;font-weight:600;margin-top:8px}
+#times{top:14px;left:50%;transform:translateX(-50%);text-align:center}
+#clock{font-size:34px}#best{font-size:15px}
+#tr{white-space:nowrap}#camB svg{width:22px;fill:currentColor;vertical-align:-5px;margin-right:6px}@media(max-width:360px){#camB svg{display:none}}
+#tr{right:14px;top:12px;text-align:right}
+#map{width:clamp(96px,17vw,160px);display:block;margin-top:8px;margin-left:auto;overflow:visible}
+#tr button{pointer-events:auto;font-size:16px;background:#35121cb0;min-width:44px;padding:4px 12px}
+#dash{right:20px;bottom:18px;width:210px;text-align:right}
+#spd{font-size:78px}#dash b{font:600 17px Barlow,sans-serif}
+#nitro{height:16px;background:#240b14b0;transform:skewX(-14deg);margin-top:8px;padding:3px}
+#nitro i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:right;transform:scaleX(.3)}
+#nitro.on i{background:#fff}
+#nl{font-size:14px;font-weight:600}
+#msg{left:0;right:0;top:24%;text-align:center;font-size:clamp(64px,16vw,150px)}
+#note{left:0;right:0;top:19%;text-align:center;font:700 26px "Barlow Condensed",sans-serif}
+#touch{position:fixed;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding:16px;pointer-events:none}
+#touch div{display:flex;gap:10px;align-items:flex-end}
+#touch button{pointer-events:auto;touch-action:none;width:74px;height:74px;border-radius:50%;padding:0;background:#35121c99;font-size:18px}
+#touch button.on{background:var(--teal);color:#06302c}
+#touch #stick{display:block;position:relative;width:132px;height:132px;border-radius:50%;background:#35121c80;border:3px solid #ffffff40;pointer-events:auto;touch-action:none}
+#stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--bone);opacity:.85}#stick.on i{background:var(--teal);opacity:1}
+#touch [hidden]{display:none!important}
+#touch svg{width:34px;fill:currentColor}
+body.t #dash{bottom:112px}
+body.t #spd{font-size:54px}
+
+.sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#240b1480;overflow:auto}
+.sheet>div,.sheet>form{background:var(--dark);padding:26px;border-radius:8px;width:min(470px,100%)}
+h2{font-size:46px;line-height:1;font-style:italic;font-weight:800;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:17px;font-variant-numeric:tabular-nums}
+td{padding:7px 6px;border-top:1px solid #ffffff22}td:last-child{text-align:right}td:first-child{width:34px;font-weight:600}
+td i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:9px;vertical-align:-1px}
+tr.me{background:var(--bone);color:var(--dark);font-weight:600}
+#fail{position:fixed;inset:auto 0 0 0;padding:16px;background:var(--red);color:#fff}
+@media(max-width:640px){#menu{inset:auto 0 0 0;width:100%;max-height:72%;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);padding:44px 20px 20px;gap:12px}h1{font-size:44px}h1 br{display:none}#times{left:18px;top:108px;transform:none;text-align:left}#clock{font-size:26px}#dash{right:16px;width:140px}.pc{display:none}#note{top:27%}#msg{top:32%}#touch{padding:14px 12px}#touch div{gap:7px}#touch button{width:62px;height:62px;font-size:16px}}
+@media(max-height:520px){#map{width:88px}body.t #dash{bottom:20px;right:250px;width:120px}#touch button{width:64px;height:64px}#pos{font-size:56px}}
+@media(max-height:520px) and (min-width:641px){#times{top:12px;left:50%;transform:translateX(-50%)}}
+@media(max-width:430px){#touch #stick{width:108px;height:108px}#touch button{flex:none;width:54px;height:54px;font-size:15px}#touch div{gap:6px}}
+.t .keys{display:none}#paused .row button{flex:1 1 auto;margin:0}#paused .go{flex:1 1 100%;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Desert race track"></canvas>
+
+<div id="hud" hidden>
+  <div id="tl"><div id="pos" class="num">6th</div><div id="lap">Lap 1 of 3</div></div>
+  <div id="times"><div id="clock" class="num">0:00.0</div><div id="best"></div></div>
+  <div id="tr"><button id="camB" aria-label="Change camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7.2 6.5H4A2 2 0 0 0 2 8.5V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.500a2 2 0 0 0-2-2h-3.200L15 4zm3 4.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zm0 2a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></svg>Camera</button> <button id="pauseB">Pause</button><svg id="map" aria-label="Track map"></svg></div>
+  <div id="dash"><div id="spd" class="num">0</div><b>km/h</b><div id="nitro"><i></i></div><div id="nl">Nitro</div></div>
+  <div id="msg" class="num"></div><div id="note"></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick" role="group" aria-label="Joystick: slide sideways to steer, pull back to brake"><i></i></div>
+  <div id="arrows"><button data-k="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div>
+  <div><button data-k="down">Brake</button><button data-k="drift">Drift</button><button data-k="nitro">Nitro</button></div>
+</div>
+
+<main id="menu">
+  <h1>Dune Breakers</h1>
+  <div class="row" id="acctRow" hidden><b id="acctN"></b><button id="acctB">Log in</button><button id="boardB">Leaderboard</button></div>
+  <label for="name" id="nameL">Your name<input id="name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Racer"></label>
+  <fieldset><legend>Car</legend><div id="models"></div></fieldset>
+  <fieldset><legend>Colour</legend><div class="row" id="paints"></div></fieldset>
+  <fieldset><legend>Stage</legend><div id="stages"></div></fieldset>
+  <fieldset><legend>Computer rivals</legend><div class="row" id="levels"></div></fieldset>
+  <div class="row" id="solo"><button class="go" id="start" disabled>Loading the desert</button><button id="friends">Race friends</button></div>
+  <section id="net" hidden><h3>Race friends</h3><p id="netT" role="status"></p><ul id="netL"></ul><div class="row"><button class="go" id="goB" hidden>Start race</button><button class="go" id="hostB" hidden>Host a race</button><button id="leaveB">Back</button><claude-share></claude-share></div></section>
+</main>
+
+<div class="sheet" id="paused" hidden><div><h2>Paused</h2><p id="pt">Take a breather. The dunes will wait.</p><dl class="keys pc"><dt>Arrows / WASD</dt><dd>Drive</dd><dt>Space</dt><dd>Drift</dd><dt>Shift</dt><dd>Nitro</dd><dt>R / C / M / P</dt><dd>Reset, camera, sound, pause</dd></dl><div class="row"><button class="go" id="resume">Resume</button><button id="steerB" hidden></button><button id="restart">Restart</button><button id="quit">Menu</button><button id="sound">Sound on</button></div></div></div>
+<div class="sheet" id="results" hidden><div><h2 id="rt"></h2><div id="rs"></div><table><tbody id="rows"></tbody></table><div class="row"><button class="go" id="again">Race again</button><button id="back">Menu</button><button id="boardB2" hidden>Leaderboard</button></div></div></div>
+<div class="sheet" id="acct" hidden><form id="acctF"><h2 id="acctT">Log in</h2>
+  <label for="user">Username<input id="user" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label for="pass">Password<input id="pass" type="password" maxlength="100" autocomplete="current-password" required></label>
+  <p id="acctH" hidden>Pick a nickname, not your full name, because other players see it. Write your password down: it cannot be recovered.</p><p id="acctE" role="alert"></p>
+  <div class="row"><button class="go" id="acctGo" type="submit">Log in</button><button id="acctSwap" type="button">Create account</button><button id="acctX" type="button">Close</button></div></form></div>
+<div class="sheet" id="board" hidden><div><h2>Leaderboard</h2><p>Each player's fastest lap.</p><div class="row" id="boardS"></div><p id="boardM" role="status"></p><div class="list"><table><tbody id="boardR"></tbody></table></div><button id="boardX">Close</button></div></div>
+<div id="fail" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="net.js"></script>
+<script src="look.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
