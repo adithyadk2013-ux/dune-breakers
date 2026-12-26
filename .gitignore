@@ -1,4 +1,4 @@
 *.jks
-*.apk
+source/**/*.apk
 source/android/assets/
 source/desktop/game/

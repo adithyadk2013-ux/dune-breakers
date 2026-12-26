@@ -4,12 +4,8 @@ A 3D desert racing game with four cars, three tracks, online races, accounts and
 
 | Device | Link |
 |---|---|
-| iPhone, iPad or any browser | https://adithyadk2013-ux.github.io/dune-breakers/ |
-| Android | [Download](https://github.com/adithyadk2013-ux/dune-breakers/releases/latest/download/Dune-Breakers-Android.apk) |
-| Windows | [Download](https://github.com/adithyadk2013-ux/dune-breakers/releases/latest/download/Dune-Breakers-Windows.zip) |
-| Mac, M1 or later | [Download](https://github.com/adithyadk2013-ux/dune-breakers/releases/latest/download/Dune-Breakers-Mac-Apple-Silicon.zip) |
-| Mac, Intel | [Download](https://github.com/adithyadk2013-ux/dune-breakers/releases/latest/download/Dune-Breakers-Mac-Intel.zip) |
-| Linux | [Download](https://github.com/adithyadk2013-ux/dune-breakers/releases/latest/download/Dune-Breakers-Linux.tar.gz) |
+| iPhone, iPad, Windows, Mac or Linux (plays in the browser) | https://adithyadk2013-ux.github.io/dune-breakers/ |
+| Android | [Download](https://github.com/adithyadk2013-ux/dune-breakers/raw/main/downloads/Dune-Breakers-Android.apk) |
 
 On iPhone, open the link in Safari, tap Share, then Add to Home Screen.
 
